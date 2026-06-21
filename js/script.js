@@ -1,12 +1,15 @@
 // ============ LOADING SCREEN ============
-window.addEventListener('load', () => {
+// Custom event to trigger animations after loader hides
+function hideLoader() {
     const loader = document.getElementById('loader');
     if (loader) {
         setTimeout(() => {
             loader.classList.add('hidden');
-        }, 1200); // 1.2s loading
+            // Trigger hero animations AFTER loader hides
+            document.dispatchEvent(new Event('loaderDone'));
+        }, 1200);
     }
-});
+}
 // ============ HERO STRIPS ANIMATION ============
 const stripImages = [
     'images/stripimage-1.png',
@@ -63,7 +66,13 @@ gsap.set('.hero-arch', { opacity: 0, scale: 0.7, y: 60 });
 gsap.set('.leaf-1', { opacity: 0, x: -20, rotation: -45 });
 gsap.set('.leaf-2', { opacity: 0, x: 20, rotation: 0 });
 
+// Trigger loader hide on page load
 window.addEventListener('load', () => {
+    hideLoader();
+});
+
+// Hero animations - START AFTER LOADER HIDES
+document.addEventListener('loaderDone', () => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
     // Strips start at 0s
@@ -112,7 +121,7 @@ window.addEventListener('load', () => {
         opacity: 0.15, duration: 1.2, ease: 'power2.inOut' 
     }, '<');
 
-    // Continuous leaf floating (after entry)
+    // Continuous leaf floating
     gsap.to('.leaf-1', {
         y: '+=15',
         rotation: '-=8',
